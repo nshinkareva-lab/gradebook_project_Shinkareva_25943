@@ -1,24 +1,30 @@
 #include <iostream>
+#include <stdexcept>
 
-#include "grade.h"
-#include "student.h"
-#include "subject.h"
+#include "journal.h"
 
 int main() {
-    Student student(1, "Anna Ivanova", "25943");
-    Subject subject(1, "OOP");
-    Grade grade(student.getId(), subject.getId(), 5);
+    Journal journal;
 
-    std::cout << student.getId() << ": "
-              << student.getName() << ", group "
-              << student.getGroup() << '\n';
+    journal.addStudent(Student(1, "Anna Ivanova", "25943"));
+    journal.addSubject(Subject(1, "OOP"));
+    journal.addGrade(Grade(1, 1, 5));
 
-    std::cout << subject.getId() << ": "
-              << subject.getName() << '\n';
+    const Grade& grade = journal.getGrades().front();
+    const Student* student = journal.findStudent(grade.getStudentId());
+    const Subject* subject = journal.findSubject(grade.getSubjectId());
 
-    std::cout << "Student " << grade.getStudentId()
-              << ", subject " << grade.getSubjectId()
-              << ", grade " << grade.getValue() << '\n';
+    std::cout << student->getName() << ", "
+              << subject->getName() << ": "
+              << grade.getValue() << '\n';
+
+    try {
+        journal.addGrade(Grade(99, 1, 4));
+    } catch (const std::invalid_argument& error) {
+        std::cout << error.what() << '\n';
+    }
+
+    std::cout << "Grades in journal: " << journal.getGrades().size() << '\n';
 
     return 0;
 }
