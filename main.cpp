@@ -1,10 +1,10 @@
 #include <iomanip>
 #include <iostream>
 
-#include "report.h"
+#include "report_factory.h"
 
-void printReport(const Report& report, const Journal& journal) {
-    for (const ReportRow& row : report.build(journal)) {
+void printReport(const ReportFactory& factory, const Journal& journal) {
+    for (const ReportRow& row : factory.build(journal)) {
         std::cout << row.name << " | grades: " << row.gradeCount
                   << " | average: ";
 
@@ -28,14 +28,14 @@ int main() {
     journal.addGrade(Grade(1, 1, 5));
     journal.addGrade(Grade(1, 1, 4));
 
-    StudentReport studentReport;
-    SubjectReport subjectReport;
+    StudentReportFactory studentFactory;
+    SubjectReportFactory subjectFactory;
 
     std::cout << "By student\n";
-    printReport(studentReport, journal);
+    printReport(studentFactory, journal);
 
     std::cout << "\nBy subject\n";
-    printReport(subjectReport, journal);
+    printReport(subjectFactory, journal);
 
     return 0;
 }
