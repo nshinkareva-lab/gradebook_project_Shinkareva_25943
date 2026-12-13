@@ -1,0 +1,10 @@
+PROJECT_NAME = "Gradebook"
+PROJECT_BRIEF = "A desktop app for students, subjects and grades."
+OUTPUT_LANGUAGE = English
+INPUT_ENCODING = UTF-8
+
+INPUT = student.h subject.h grade.h journal.h report.h report_factory.h storage.h
+OUTPUT_DIRECTORY = generated
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+QUIET = YES
