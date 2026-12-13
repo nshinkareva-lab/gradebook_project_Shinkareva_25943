@@ -1,7 +1,10 @@
+#include <exception>
 #include <iomanip>
 #include <iostream>
+#include <string>
 
 #include "report_factory.h"
+#include "storage.h"
 
 void printReport(const ReportFactory& factory, const Journal& journal) {
     for (const ReportRow& row : factory.build(journal)) {
@@ -19,23 +22,37 @@ void printReport(const ReportFactory& factory, const Journal& journal) {
     }
 }
 
-int main() {
-    Journal journal;
+int main(int argc, char* argv[]) {
+    const FileJournalStorage file("data/demo.txt");
+    const JournalStorage& storage = file;
 
-    journal.addStudent(Student(1, "Anna Ivanova", "25943"));
-    journal.addStudent(Student(2, "Ivan Petrov", "25943"));
-    journal.addSubject(Subject(1, "OOP"));
-    journal.addGrade(Grade(1, 1, 5));
-    journal.addGrade(Grade(1, 1, 4));
+    try {
+        if (argc == 2 && std::string(argv[1]) == "--demo") {
+            Journal journal;
+            journal.addStudent(Student(1, "Anna Ivanova", "25943"));
+            journal.addStudent(Student(2, "Ivan Petrov", "25943"));
+            journal.addSubject(Subject(1, "OOP"));
+            journal.addGrade(Grade(1, 1, 5));
+            journal.addGrade(Grade(1, 1, 4));
 
-    StudentReportFactory studentFactory;
-    SubjectReportFactory subjectFactory;
+            storage.save(journal);
+            std::cout << "Saved to data/demo.txt\n";
+            return 0;
+        }
 
-    std::cout << "By student\n";
-    printReport(studentFactory, journal);
+        const Journal journal = storage.load();
+        const StudentReportFactory studentFactory;
+        const SubjectReportFactory subjectFactory;
 
-    std::cout << "\nBy subject\n";
-    printReport(subjectFactory, journal);
+        std::cout << "By student\n";
+        printReport(studentFactory, journal);
+
+        std::cout << "\nBy subject\n";
+        printReport(subjectFactory, journal);
+    } catch (const std::exception& error) {
+        std::cerr << "Journal error: " << error.what() << '\n';
+        return 1;
+    }
 
     return 0;
 }
