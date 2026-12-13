@@ -1,6 +1,7 @@
 #ifndef JOURNAL_H
 #define JOURNAL_H
 
+#include <cstddef>
 #include <vector>
 
 #include "grade.h"
@@ -12,6 +13,7 @@ public:
     void addStudent(const Student& student);
     void addSubject(const Subject& subject);
     void addGrade(const Grade& grade);
+    void removeGrade(std::size_t index);
 
     const Student* findStudent(int id) const;
     const Subject* findSubject(int id) const;

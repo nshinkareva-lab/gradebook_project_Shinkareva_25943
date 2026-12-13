@@ -31,6 +31,14 @@ void Journal::addGrade(const Grade& grade) {
     grades_.push_back(grade);
 }
 
+void Journal::removeGrade(std::size_t index) {
+    if (index >= grades_.size()) {
+        throw std::out_of_range("Grade not found");
+    }
+
+    grades_.erase(grades_.begin() + static_cast<std::ptrdiff_t>(index));
+}
+
 const Student* Journal::findStudent(int id) const {
     const std::vector<Student>::const_iterator found =
         std::find_if(students_.begin(), students_.end(),

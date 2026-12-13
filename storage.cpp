@@ -8,7 +8,8 @@
 
 namespace {
 
-constexpr char format[] = "GRADEBOOK 1";
+constexpr char format[] = "GRADEBOOK 2";
+constexpr char previousFormat[] = "GRADEBOOK 1";
 
 void requireEnd(std::istringstream& record) {
     record >> std::ws;
@@ -33,7 +34,7 @@ Journal FileJournalStorage::load() const {
     std::ifstream input(path_);
     std::string line;
 
-    if (!std::getline(input, line) || line != format) {
+    if (!std::getline(input, line) || (line != format && line != previousFormat)) {
         throw std::runtime_error("Could not read the journal format");
     }
 
@@ -73,8 +74,14 @@ Journal FileJournalStorage::load() const {
                 throw std::runtime_error("Invalid grade record");
             }
 
+            std::string date;
+            record >> std::ws;
+            if (!record.eof() && !(record >> date)) {
+                throw std::runtime_error("Invalid grade date");
+            }
+
             requireEnd(record);
-            journal.addGrade(Grade(id, subjectId, value));
+            journal.addGrade(Grade(id, subjectId, value, date));
         } else {
             throw std::runtime_error("Unknown journal record type");
         }
@@ -113,7 +120,13 @@ void FileJournalStorage::save(const Journal& journal) const {
         for (const Grade& grade : journal.getGrades()) {
             output << 'G' << ' ' << grade.getStudentId()
                    << ' ' << grade.getSubjectId()
-                   << ' ' << grade.getValue() << '\n';
+                   << ' ' << grade.getValue();
+
+            if (!grade.getDate().empty()) {
+                output << ' ' << grade.getDate();
+            }
+
+            output << '\n';
         }
 
         output.close();
